@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "Unternehmen": "tranings-selfservice",
+    "default": "tranings-selfservice",
+    "trainingserv": "tranings-selfservice"
+  },
+  "targets": {},
+  "etags": {}
+}

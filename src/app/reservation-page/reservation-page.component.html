@@ -1,0 +1,25 @@
+<h1>Available Trainings</h1>
+
+
+<div class ="grid-container">
+<div *ngFor="let training of trainings" class="card">
+
+  <h2><strong>{{ training.title }}</strong></h2>
+
+  <p></p>
+  <p><strong>Date:</strong> {{ training.date.toDate() | date:'medium' }}</p>
+  <p><strong>Description:</strong> {{ training.description }} </p>
+  <p><strong>Location:</strong> {{ training.location }} </p>
+
+  <p> <strong>Still available:</strong> 
+    <ng-container [ngSwitch]="training.numberOfParticipants">
+    <p *ngSwitchCase="0">No slots for this training</p>
+    <p *ngSwitchCase="1">1 slot</p>
+    <p *ngSwitchDefault>{{ training.numberOfParticipants }} slots</p>
+  </ng-container>
+
+  <button type="button" [routerLink]="['/booking', training.id]">
+  Booking Formular
+</button>
+</div>
+</div>
