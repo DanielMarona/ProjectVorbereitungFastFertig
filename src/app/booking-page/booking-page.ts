@@ -1,10 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Firestore, arrayRemove, doc, getDoc, updateDoc } from '@angular/fire/firestore';
+import { Firestore, doc, getDoc, updateDoc } from '@angular/fire/firestore';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { collection, setDoc } from 'firebase/firestore';
-import { getFunctions, httpsCallable } from '@angular/fire/functions';
 
 @Component({
   selector: 'app-booking-page',
@@ -29,7 +28,10 @@ export class BookingPageComponent implements OnInit {
   currentStep = 0;
   showEmailInput = false;
 
-  constructor(private route: ActivatedRoute, private firestore: Firestore) {}
+  constructor(
+    private route: ActivatedRoute,
+    private firestore: Firestore
+  ) {}
 
   nextStep() {
     if (this.participants[this.currentStep].name && this.participants[this.currentStep].lastName) {
@@ -86,7 +88,8 @@ export class BookingPageComponent implements OnInit {
       return;
     }
 
-    // Zapis uczestników do Firestore
+    const savedParticipantIds: string[] = [];
+
     const batch = this.participants.map(async participant => {
       const docRef = doc(collection(this.firestore, 'participants'));
       await setDoc(docRef, {
@@ -95,28 +98,38 @@ export class BookingPageComponent implements OnInit {
         email: this.email,
         trainingId: this.trainingId
       });
+      savedParticipantIds.push(docRef.id);
     });
 
     await Promise.all(batch);
 
-    // Aktualizacja liczby miejsc
+    const participantId = savedParticipantIds[0];
+    console.log('Saved participants:', savedParticipantIds);
+    console.log('First participant:', participantId);
+    console.log('Email:', this.email);
+
+    try {
+      const response = await fetch('http://localhost:5001/tranings-selfservice/us-central1/sendEditLink', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ participantId, email: this.email })
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      console.log('Email sent successfully');
+    } catch (error) {
+      console.error('Error sending email:', error);
+      alert('Error sending email.');
+      return;
+    }
+
     const trainingRef = doc(this.firestore, 'trainings', this.trainingId);
     await updateDoc(trainingRef, {
       numberOfParticipants: this.availableSlots - this.selectedSlots
     });
-
-    // 🚀 Wywołanie funkcji wysyłającej maila
-    try {
-      const functions = getFunctions();
-      const sendEditLink = httpsCallable(functions, 'sendEditLink');
-      await sendEditLink({
-        email: this.email,
-        trainingId: this.trainingId
-      });
-      console.log('sendEditLink called successfully');
-    } catch (error) {
-      console.error('Error calling sendEditLink:', error);
-    }
 
     alert('Booking completed!');
   }

@@ -4,5 +4,5 @@ import { BookingPageComponent } from './booking-page/booking-page';
 
 export const routes: Routes = [
   { path: '', component: ReservationPageComponent },
-  { path: 'booking/:id', component: BookingPageComponent },
+  { path: 'booking-page/:id', component: BookingPageComponent },
 ];

@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { Timestamp } from 'firebase/firestore';
 
 export interface Training {
-  id: number;
+  id: string;
   title: string;
   description: string;
   location: string;

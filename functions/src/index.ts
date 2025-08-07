@@ -12,15 +12,20 @@ const transporter = nodemailer.createTransport({
   auth: {
     user: "daniel.marona@gmail.com",
     pass: "whvt rvll alul kgox",
-    
+
   },
 });
 
 export const sendEditLink = functions.https.onCall(async (data: any, context) => {
-  const participantId = data.participantId;
-  const email = data.email;
+  console.log("DATA TYPE:", typeof data);
+  console.log("FULL DATA:", JSON.stringify(data));
+  console.log("participantId:", data.participantId);
+  console.log("email:", data.email);
+
+const { participantId, email } = data.data;
 
   if (!participantId || !email) {
+    console.error("Missing params:", {participantId, email});
     throw new functions.https.HttpsError("invalid-argument", "Missing params");
   }
 
@@ -37,8 +42,8 @@ export const sendEditLink = functions.https.onCall(async (data: any, context) =>
     editToken: token,
     tokenCreatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
-  
-  const editLink = `https://4200/edit-booking/${token}`;
+
+  const editLink = `http://localhost:4200/edit-booking/${token}`;
 
   await transporter.sendMail({
     from: "\"Training Project\" <daniel.marona@gmail.com>",
@@ -49,7 +54,8 @@ export const sendEditLink = functions.https.onCall(async (data: any, context) =>
     
       <p> Press the link below to Edit your reservation:</p>
       <a  href="${editLink}" target="_blank">${editLink}</a>
-      <p> This link will be avaiable till 48hours before start of the training(so your possibility to change your booking).</p>
+      <p> This link will be avaiable till 48hours before start of the training
+      (so your possibility to change your booking).</p>
     `,
   });
 
